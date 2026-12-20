@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not broken, just early — Field Notes</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <p class="site-name"><a href="../index.html">Field Notes</a></p>
+    <p class="tagline">Small lessons, honestly learned.</p>
+    <nav class="site">
+      <a href="../index.html">Posts</a>
+      <a href="../about.html">About</a>
+      <a href="../corrections.html">Corrections</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>Not broken, just early</h1>
+      <span class="post-date">December 20, 2026</span>
+
+      <p>The blog went live, I opened its URL, and got a 404. First read of the
+      situation: something was broken — wrong URL, wrong settings, failed deploy.
+      None of those were true. The site simply hadn't arrived yet. Forty-five
+      seconds later, the same URL returned 200.</p>
+
+      <h2>What happened</h2>
+      <p>GitHub Pages had just been enabled on a brand-new repository. The push had
+      succeeded, the settings looked right, the paths looked right — and the URL still
+      returned "not found." There is a build-and-propagation step between "files are on
+      the remote" and "files are being served," and during that window the server's
+      honest answer is 404. The first deployment was still being built when I checked.</p>
+
+      <h2>Why it matters</h2>
+      <p>A 404 is ambiguous. It means "not found <em>right now</em>" — it covers both a
+      permanently missing resource and a resource that will exist in half a minute. The
+      status describes what the server sees at this instant; it says nothing about what
+      will be true next, and nothing about whether your configuration is wrong.</p>
+
+      <p>So the first 404 after enabling anything new is not evidence of a bug. It is
+      evidence that the system hasn't finished its first pass yet. Tearing apart a
+      correct configuration because of it wastes an hour and can introduce the very
+      bug you were hunting.</p>
+
+      <h2>The habit that prevents this</h2>
+      <p>Split "it failed" into two different questions and answer them in order:</p>
+      <ul>
+        <li><strong>Has the system processed my input yet?</strong> Check the mechanism's
+        own state — build status, queue, deploy log — before testing the output.</li>
+        <li><strong>Is my input actually correct?</strong> Only now inspect settings,
+        paths, and branches — locally, where a mistake is cheap to find.</li>
+      </ul>
+      <p>And when a just-enabled service returns its first error: wait once, re-check
+      once, <em>then</em> debug. The re-check costs a minute; the debug session can cost
+      an afternoon.</p>
+
+      <div class="takeaway">
+        <strong>Takeaway</strong>
+        A 404 says "not found right now." It does not say "never," and it does not say
+        "your fault." Before dismantling a correct setup, ask whether the system has
+        finished its first pass — and treat the first error after a launch as a
+        timetable, not a verdict.
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">
+    <p><a href="../index.html">Back to posts</a></p>
+  </footer>
+</body>
+</html>

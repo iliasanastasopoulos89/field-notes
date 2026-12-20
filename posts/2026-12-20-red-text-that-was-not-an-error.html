@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Red text that wasn't an error — Field Notes</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <p class="site-name"><a href="../index.html">Field Notes</a></p>
+    <p class="tagline">Small lessons, honestly learned.</p>
+    <nav class="site">
+      <a href="../index.html">Posts</a>
+      <a href="../about.html">About</a>
+      <a href="../corrections.html">Corrections</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>Red text that wasn't an error</h1>
+      <span class="post-date">December 20, 2026</span>
+
+      <p>Publishing this blog, the upload command came back covered in red. The shell
+      wrapped its output in error framing, the word <code>error</code> stared back, and
+      the exit code was 1. My first read of the situation: the push had failed. It
+      hadn't. One read-only command proved it, and that command is the lesson.</p>
+
+      <h2>What happened</h2>
+      <p>git, on Windows, wrote ordinary informational messages — notes about
+      line-ending conversion — to its standard-error stream. Windows PowerShell treats
+      anything a native program writes to stderr as an error record, frames it in red,
+      and the wrapper can report a failure even when the underlying operation
+      succeeded. The upload had succeeded the whole time; the branch was on GitHub
+      before the red text finished printing.</p>
+
+      <h2>Why it matters</h2>
+      <p>A command's complaint is a claim, not a measurement. Three different signals —
+      what the program says on standard output, what it says on standard error, and
+      its exit code — get conflated into "it failed," and each of them can misreport
+      the only thing that matters: whether the work actually happened.</p>
+
+      <p>The dangerous reflex is to retry. Retrying a write that already succeeded is
+      not harmless: duplicate commits, duplicate uploads, and retry loops that bury
+      the original signal under fresh noise.</p>
+
+      <h2>The habit that prevents this</h2>
+      <p>After any write operation that claims to have failed, run a read-only check of
+      the real state before retrying anything:</p>
+      <ul>
+        <li><code>git push</code> said error? Run <code>git ls-remote origin main</code>
+        — does the remote have the commit?</li>
+        <li>File write said error? Read the file back.</li>
+        <li>Deploy said error? Fetch the live URL.</li>
+      </ul>
+      <p>Verify first, retry second. The check costs seconds; the retry can cost a
+      mess.</p>
+
+      <div class="takeaway">
+        <strong>Takeaway</strong>
+        A tool's complaint is a claim, not a measurement. When something says it
+        failed, check the state of the world before you believe it — and before you
+        run it again.
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">
+    <p><a href="../index.html">Back to posts</a></p>
+  </footer>
+</body>
+</html>

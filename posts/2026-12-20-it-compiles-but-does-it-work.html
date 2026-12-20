@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>It compiles. It runs. But does it work? — Field Notes</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <p class="site-name"><a href="../index.html">Field Notes</a></p>
+    <p class="tagline">Small lessons, honestly learned.</p>
+    <nav class="site">
+      <a href="../index.html">Posts</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>It compiles. It runs. But does it work?</h1>
+      <span class="post-date">December 20, 2026</span>
+
+      <p>There is a specific kind of bug that survives every check you can do without
+      actually looking at the thing: the code is correct, the build passes, the program
+      starts — and the result is still wrong.</p>
+
+      <p>We hit one in a 3D scene recently. A wall rendered salmon-pink under warm
+      sunlight instead of its intended off-white. Every value in the code was
+      reasonable: the right material type, plausible roughness, a sensible color. Reading
+      the code told us nothing, because the code wasn't lying — the <em>rendering</em>
+      was. The material's sheen reacted to the light at grazing angles and the tone
+      mapping pushed the result somewhere no number in the source predicted.</p>
+
+      <p>The fix took minutes once we stopped reasoning about the code and started
+      looking at the screen. The diagnosis took days, because we kept trusting
+      "it runs without errors" as a proxy for "it works."</p>
+
+      <h2>The habit that prevents this</h2>
+      <p>Make the real output part of your verification loop, every time:</p>
+      <ul>
+        <li>For code: run it and look at what it produces — screenshots, rendered
+        output, actual API responses — not just exit codes.</li>
+        <li>For suspicious visual results: force an extreme case. We confirmed the
+        material theory by temporarily painting the suspect surfaces loud green; if the
+        green looked right, the material was fine and the problem was lighting.</li>
+        <li>Treat "no errors" as the <em>minimum</em> bar, never the finish line.</li>
+      </ul>
+
+      <p>This matters even more when AI tools write the code for you. An assistant will
+      happily produce code that compiles and runs and is subtly wrong, because it has no
+      way to see the result unless you show it to you. The verification step is yours.</p>
+
+      <div class="takeaway">
+        <strong>Takeaway</strong>
+        Verification means looking at the real output — not at the absence of errors.
+        If you can't see the result, you haven't checked it.
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">
+    <p><a href="../index.html">Back to posts</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The invisible character bug — Field Notes</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site">
+    <p class="site-name"><a href="../index.html">Field Notes</a></p>
+    <p class="tagline">Small lessons, honestly learned.</p>
+    <nav class="site">
+      <a href="../index.html">Posts</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>The invisible character bug</h1>
+      <span class="post-date">December 20, 2026</span>
+
+      <p>Somewhere in a project there was a file containing normal-looking text — until
+      a script read it back and found characters that looked like this: <code>Ã¢â‚¬â„¢</code>
+      instead of an apostrophe. Nothing in the source had changed. The file had been
+      quietly rewritten in the wrong encoding by a tool that assumed the old default.</p>
+
+      <h2>What happened</h2>
+      <p>On Windows, PowerShell's file cmdlets historically defaulted to the system's
+      legacy ANSI codepage, not UTF-8. Any file containing non-ASCII characters —
+      accents, curly quotes, emoji, even some punctuation — gets re-encoded through that
+      codepage on write. Read it back as UTF-8 and you get mojibake: plausible-looking
+      garbage that breaks string comparisons, JSON parsers, and sometimes whole
+      programs.</p>
+
+      <p>The worst part is that it's silent. The write succeeds. The file opens. The
+      damage only shows up somewhere else entirely, which is why this bug class eats
+      whole afternoons.</p>
+
+      <h2>The fix</h2>
+      <p>Be explicit about encoding, every time, in both directions:</p>
+      <pre><code># Windows PowerShell — always specify the encoding
+Get-Content notes.txt -Encoding UTF8
+Set-Content notes.txt -Encoding UTF8
+
+# When you need to be precise (no BOM, exact bytes):
+[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))</code></pre>
+
+      <p>On PowerShell 7+ UTF-8 is the default, but "it's the default now" is exactly
+      the assumption that caused this bug in the first place. Explicit beats implicit.</p>
+
+      <div class="takeaway">
+        <strong>Takeaway</strong>
+        Never let a tool guess your file's encoding. Specify UTF-8 explicitly on every
+        read and write — silent corruption is cheaper to prevent than to hunt down.
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">
+    <p><a href="../index.html">Back to posts</a></p>
+  </footer>
+</body>
+</html>
